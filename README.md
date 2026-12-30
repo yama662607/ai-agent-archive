@@ -58,4 +58,6 @@ scripts/verify
 scripts/verify /absolute/path/to/deja
 ```
 
+公開前には、全履歴を取得した変更のない作業ツリーで `scripts/verify --public` を実行します。通常の検証に加え、Git の追跡対象と履歴を確認し、[Gitleaks](https://github.com/gitleaks/gitleaks) で秘密情報を検査します。個人の会話資料や設定ファイルはコミットしないでください。
+
 [レビュー結果とツール比較](docs/agent-recall-review.md) に、選定理由、版ごとの検証範囲、未確認事項をまとめています。

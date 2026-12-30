@@ -18,3 +18,4 @@ Guidelines for agents working in this repository.
 - Keep the coding-session skill in `ai-agent-archive-recall/`. Project skill entries link to their canonical directories.
 - Use the project `verify` skill and run `scripts/verify` from the root. To check another build, use `scripts/verify /absolute/path/to/deja`.
 - Use synthetic sessions in an isolated home. Keep archived conversations in `docs/session-file-*.md` out of fixtures and commits.
+- Before publication run `scripts/verify --public` from a clean, full Git checkout with Gitleaks installed.
