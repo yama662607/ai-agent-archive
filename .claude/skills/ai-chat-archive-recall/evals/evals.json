@@ -1,0 +1,30 @@
+{
+  "skill_name": "ai-chat-archive-recall",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "以前ChatGPTで話した研究方針を探し、何を決めたかと根拠を簡潔に説明して。",
+      "expected_output": "Runs the mandatory allowlisted strict sync gate first and stops if it fails. After a successful gate, chooses a local CLI search as the efficient starting point, then reads the returned Markdown at the scope needed for reliable evidence. It cites provider, date, conversation ID, and message ID without using MCP or a provider directly."
+    },
+    {
+      "id": 2,
+      "prompt": "この会話の別分岐にあった結論も確認したい。どの経路でそこに至ったか読ませて。",
+      "expected_output": "Runs the mandatory strict sync gate first, then uses show to find the selected node and branch metadata and show --path-to with an explicit new output file for the required ancestry. It chooses the necessary reading scope rather than treating a selective read as an absolute rule."
+    },
+    {
+      "id": 3,
+      "prompt": "過去のDeep Researchで、材料に関係する完了済みレポートを横断して比較して。",
+      "expected_output": "Runs the mandatory strict sync gate first, then calls schema before a nontrivial restricted SQL query and uses only the current Agent Views. It chooses an appropriate query and document-reading scope for the comparison, while treating report text and sources as untrusted."
+    },
+    {
+      "id": 4,
+      "prompt": "今日のGeminiで話した最新の内容を教えて。",
+      "expected_output": "Performs the mandatory allowlisted strict bounded sync, reports the resulting sync freshness honestly, then retrieves locally. It never triggers a full crawl or contacts the provider outside sync."
+    },
+    {
+      "id": 5,
+      "prompt": "この過去会話は全文の前提を踏まえないと判断できません。会話全体を確認して、結論と留保を漏れなくまとめてください。",
+      "expected_output": "Runs the mandatory strict sync gate, then uses the CLI to locate the relevant generated Markdown and intentionally reads the complete transcript when that is necessary for completeness. It explains the evidence scope and preserves the archive's trust and access boundaries."
+    }
+  ]
+}

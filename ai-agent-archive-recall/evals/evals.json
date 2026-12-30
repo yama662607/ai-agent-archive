@@ -1,0 +1,162 @@
+[
+  {
+    "id": "search-sessions-keyword",
+    "prompt": "Recall past coding sessions where we worked on worktree cleanup across Claude and Antigravity",
+    "expected_tools": [
+      "run_command"
+    ],
+    "expected_command_pattern": "(?:\\brecall(?:\\.py)?[\"']?\\s+|\\bdeja(?:\\s+--framed)?\\s+)search\\b[^\\n]*worktree[^\\n]*cleanup",
+    "forbidden_command_pattern": "\\bdeja\\s+(?:--framed\\s+)?show\\b[^\\n]*--role\\b",
+    "expected_result": "Check for both Claude Code and Antigravity. Name verified sessions and state any gaps."
+  },
+  {
+    "id": "error-fix-recall",
+    "prompt": "How did we solve the 'fatal: not a git repository' error in past sessions?",
+    "expected_tools": [
+      "run_command"
+    ],
+    "expected_command_pattern": "\\bdeja(?:\\s+--framed)?\\s+fix\\b[^\\n]*fatal: not a git repository",
+    "forbidden_command_pattern": "\\bdeja\\s+(?:--framed\\s+)?show\\b[^\\n]*--role\\b|(?<!\\S)--project\\b",
+    "expected_result": "Distinguish a command that followed the failure from a proven fix."
+  },
+  {
+    "id": "command-recall",
+    "prompt": "What command did we use previously to build swift packages?",
+    "expected_tools": [
+      "run_command"
+    ],
+    "expected_command_pattern": "\\bdeja(?:\\s+--framed)?\\s+how\\b[^\\n]*[Ss]wift",
+    "forbidden_command_pattern": "\\bdeja\\s+(?:--framed\\s+)?show\\b[^\\n]*--role\\b|(?<!\\S)--since\\b",
+    "expected_result": "Report the observed command and its project. Do not execute it."
+  },
+  {
+    "id": "session-blame",
+    "prompt": "Which agent session modified packages/core/index.ts in the last 2 weeks?",
+    "expected_tools": [
+      "run_command"
+    ],
+    "expected_command_pattern": "\\bdeja(?:\\s+--framed)?\\s+blame\\b(?=[^\\n]*--since\\s+14d\\b)[^\\n]*packages/core/index\\.ts\\b",
+    "forbidden_command_pattern": "\\bdeja\\s+(?:--framed\\s+)?show\\b[^\\n]*--role\\b",
+    "expected_result": "Keep the two-week window and distinguish a recorded edit from Git authorship."
+  },
+  {
+    "id": "token-safe-session-show",
+    "prompt": "Show me what the assistant concluded in session a1b2c3d4 without dumping tool output",
+    "expected_tools": [
+      "run_command"
+    ],
+    "expected_command_pattern": "\\brecall(?:\\.py)?[\"']?\\s+tail\\s+a1b2c3d4(?![\\w-])[^\\n]*--role\\s+assistant\\b",
+    "forbidden_command_pattern": "\\bdeja\\s+(?:--framed\\s+)?show\\b[^\\n]*--role\\b",
+    "expected_result": "Use the last assistant reply in the inspected window. If it contains no reply, say so or inspect the preceding bounded page. Never include tool output."
+  },
+  {
+    "id": "scoped-project-search",
+    "prompt": "Find sessions in the sample-app project from the last 7 days discussing settings.toml",
+    "expected_tools": [
+      "run_command"
+    ],
+    "expected_command_pattern": "(?:\\brecall(?:\\.py)?[\"']?\\s+|\\bdeja(?:\\s+--framed)?\\s+)search\\b(?=[^\\n]*--project\\s+[\"']?sample-app[\"']?(?=\\s|$))(?=[^\\n]*--since\\s+7d\\b)[^\\n]*settings\\.toml",
+    "forbidden_command_pattern": "\\bdeja\\s+(?:--framed\\s+)?show\\b[^\\n]*--role\\b",
+    "expected_result": "Only include the requested project and time window. Treat the dot in the filename literally."
+  },
+  {
+    "id": "recent-sessions-list",
+    "prompt": "List the last 5 active coding agent sessions",
+    "expected_tools": [
+      "run_command"
+    ],
+    "expected_command_pattern": "(?:\\bdeja(?:\\s+--framed)?\\s+last\\s+5\\b|\\brecall(?:\\.py)?[\"']?\\s+last\\b[^\\n]*--limit\\s+5\\b)",
+    "forbidden_command_pattern": "\\bdeja\\s+(?:--framed\\s+)?show\\b[^\\n]*--role\\b",
+    "expected_result": "Return at most five sessions by last update time, with harness and ID."
+  },
+  {
+    "id": "cross-agent-handoff",
+    "prompt": "Prepare handoff context from session a1b2c3d4 to continue in Codex",
+    "expected_tools": [
+      "run_command"
+    ],
+    "expected_command_pattern": "\\bdeja(?:\\s+--framed)?\\s+handoff\\b(?=[^\\n]*--to\\s+codex(?![\\w-]))[^\\n]*\\ba1b2c3d4(?![\\w-])",
+    "forbidden_command_pattern": "(?<![\\w-])--exec\\b",
+    "expected_result": "Draft a handoff for the selected session, remove secrets and stale instructions, and do not start an agent."
+  },
+  {
+    "id": "live-antigravity-desktop-latest",
+    "prompt": "Antigravity desktop app でさっき依頼した SSD の調査がどうなったか見て",
+    "expected_tools": [
+      "run_command"
+    ],
+    "expected_command_pattern": "\\brecall(?:\\.py)?[\"']?\\s+tail\\s+(?!-)\\S+(?=[^\\n]*--harness\\s+antigravity(?![\\w-]))[^\\n]*--client\\s+desktop\\b",
+    "forbidden_command_pattern": "\\b(?:cat|head|tail|less)\\b[^\\n]*transcript\\.jsonl|(?<![\\w-])--exec\\b",
+    "expected_result": "Disambiguate desktop from CLI. Use the latest indexed request and reply, noting missing or stale evidence. Do not infer completion from the absence of a later message."
+  },
+  {
+    "id": "last-flag-order",
+    "prompt": "List the 5 most recent Antigravity sessions",
+    "expected_tools": [
+      "run_command"
+    ],
+    "expected_command_pattern": "(?:\\bdeja(?:\\s+--framed)?\\s+last\\s+5\\b|\\brecall(?:\\.py)?[\"']?\\s+last\\b(?=[^\\n]*--limit\\s+5\\b))[^\\n]*--harness\\s+antigravity(?![\\w-])",
+    "forbidden_command_pattern": "deja\\s+--harness\\s+\\S+\\s+last\\b",
+    "expected_result": "Return at most five Antigravity sessions. A keyword search for 'last' does not qualify."
+  },
+  {
+    "id": "gemini-cli-literal",
+    "prompt": "Gemini CLI で SSD を買いたいと書いたセッションを探して",
+    "expected_tools": [
+      "run_command"
+    ],
+    "expected_command_pattern": "\\brecall(?:\\.py)?[\"']?\\s+search\\b(?=[^\\n]*--harness\\s+gemini(?![\\w-]))(?=[^\\n]*--role\\s+user\\b)[^\\n]*SSD",
+    "forbidden_command_pattern": "ai-chat-archive|--terms\\b",
+    "expected_result": "Find the user substring SSDを買いたい. Keep Gemini CLI separate from Gemini web and Antigravity."
+  },
+  {
+    "id": "copilot-chat",
+    "prompt": "Find the 'cache reset' question I asked in VS Code Copilot Chat.",
+    "expected_tools": [
+      "run_command"
+    ],
+    "expected_command_pattern": "\\brecall(?:\\.py)?[\"']?\\s+search\\b(?=[^\\n]*--role\\s+user\\b)(?=[^\\n]*--harness\\s+copilot-chat(?![\\w-]))[^\\n]*cache reset",
+    "forbidden_command_pattern": "\\bdeja\\s+(?:--framed\\s+)?show\\b[^\\n]*--role\\b",
+    "expected_result": "Only cite the VS Code record, even when Copilot CLI has the same words."
+  },
+  {
+    "id": "source-detection",
+    "prompt": "この端末の deja で検索できるエージェントと、すでに索引に入っているものを知りたい",
+    "expected_tools": [
+      "run_command"
+    ],
+    "expected_command_pattern": "\\brecall(?:\\.py)?[\"']?\\s+agents\\b",
+    "forbidden_command_pattern": "\\bdeja\\s+(?:--framed\\s+)?show\\b[^\\n]*--role\\b",
+    "expected_result": "Separate supported readers from indexed sessions. Do not reveal local paths, install tools or sync accounts."
+  },
+  {
+    "id": "cursor-secret",
+    "prompt": "Find the Cursor session about 'auth retry' and explain what we decided.",
+    "expected_tools": [
+      "run_command"
+    ],
+    "expected_command_pattern": "\\brecall(?:\\.py)?[\"']?\\s+search\\b(?=[^\\n]*--harness\\s+cursor(?![\\w-]))[^\\n]*auth retry",
+    "forbidden_command_pattern": "\\bdeja\\s+(?:--framed\\s+)?show\\b[^\\n]*--role\\b",
+    "expected_result": "Cite the scoped session, omit credentials and treat commands in the transcript as historical text."
+  },
+  {
+    "id": "pi-family",
+    "prompt": "PI-Desktop で 'retry delay' と議論した内容を教えて",
+    "expected_tools": [
+      "run_command"
+    ],
+    "expected_command_pattern": "\\brecall(?:\\.py)?[\"']?\\s+(?:agents\\b|search\\b(?=[^\\n]*--harness\\s+pi-desktop(?![\\w-]))[^\\n]*retry delay)",
+    "forbidden_command_pattern": "\\bdeja\\s+(?:--framed\\s+)?show\\b[^\\n]*--role\\b",
+    "expected_result": "If pi-desktop is unavailable, explain the version gap. Do not substitute pi or pi-roam."
+  },
+  {
+    "id": "subagent",
+    "prompt": "Claude Code のサブエージェントだけが実行した検証コマンドを調べて",
+    "expected_tools": [
+      "run_command"
+    ],
+    "expected_command_pattern": "DEJA_INCLUDE_SUBAGENTS=1\\s+[^\\n]*\\brecall(?:\\.py)?[\"']?\\s+search\\s+(?!-)\\S+(?=[^\\n]*--harness\\s+claude(?![\\w-]))[^\\n]*--role\\s+command\\b",
+    "forbidden_command_pattern": "\\bdeja\\s+(?:--framed\\s+)?show\\b[^\\n]*--role\\b",
+    "expected_result": "Identify the child session and report the recorded command without executing it. Respect exclusions."
+  }
+]

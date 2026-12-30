@@ -1,0 +1,66 @@
+#!/bin/sh
+# Verify the actual CLI against synthetic stores. Never pass the user's HOME to deja.
+set -eu
+cd "$(dirname "$0")/.."
+
+usage() {
+    echo "Usage: scripts/verify [--public] [absolute-path-to-deja]" >&2
+    exit 2
+}
+
+publish=false
+if [ "$#" -gt 0 ] && [ "$1" = "--public" ]; then
+    publish=true
+    shift
+fi
+
+case $# in
+    0)
+        binary=$(command -v deja) || { echo "scripts/verify: deja not found" >&2; exit 1; }
+        case "$binary" in
+            */mise/shims/deja) binary=$(mise which deja) ;;
+        esac
+        ;;
+    1) binary=$1 ;;
+    *) usage ;;
+esac
+case "$binary" in
+    /*) [ -f "$binary" ] && [ -x "$binary" ] || usage ;;
+    *) usage ;;
+esac
+for tool in uv python3 sqlite3; do
+    command -v "$tool" >/dev/null || { echo "scripts/verify: $tool not found" >&2; exit 1; }
+done
+
+if [ "$publish" = true ]; then
+    # Only scan Git objects. The working directory may contain ignored personal archives.
+    command -v gitleaks >/dev/null || { echo "scripts/verify: gitleaks not found" >&2; exit 1; }
+    [ -e .git ] && git rev-parse --verify HEAD >/dev/null &&
+        [ "$(git rev-parse --is-shallow-repository)" = false ] || {
+        echo "scripts/verify: --public requires a complete Git checkout" >&2
+        exit 1
+    }
+    changes=$(git status --porcelain --untracked-files=normal)
+    [ -z "$changes" ] || { echo "scripts/verify: commit or set aside local changes first" >&2; exit 1; }
+    git check-ignore --no-index -q docs/session-file-example.md || {
+        echo "scripts/verify: conversation exports must be ignored" >&2
+        exit 1
+    }
+    ignored=$(git ls-files --cached --ignored --exclude-from=.gitignore)
+    private_history=$(git rev-list -1 --all -- 'docs/session-file-*' 'archives/*' 'exports/*' \
+        '*.jsonl' '*.jsonl.zst' '*.db' '*.sqlite' '*.sqlite3' '.env' 'mise.local.toml')
+    if [ -n "$ignored" ] || [ -n "$private_history" ]; then
+        echo "scripts/verify: local-only files found in Git. Review tracked files and history before publishing." >&2
+        exit 1
+    fi
+    gitleaks git --no-color --no-banner --redact=100 --ignore-gitleaks-allow .
+fi
+
+# Go-installed releases can report "dev" even when the module has a version.
+if command -v go >/dev/null; then
+    GOTOOLCHAIN=local go version -m "$binary" 2>/dev/null |
+        awk '$1 == "mod" && $2 == "github.com/vshulcz/deja-vu" { print "deja", $3 }'
+fi
+export TEST_DEJA="$binary"
+exec uv run --offline --no-project --python "$(command -v python3)" \
+    python -I -B -m unittest discover -s tests -v
