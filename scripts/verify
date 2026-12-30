@@ -1,0 +1,36 @@
+#!/bin/sh
+# Verify the actual CLI against synthetic stores. Never pass the user's HOME to deja.
+set -eu
+cd "$(dirname "$0")/.."
+
+usage() {
+    echo "Usage: scripts/verify [absolute-path-to-deja]" >&2
+    exit 2
+}
+
+case $# in
+    0)
+        binary=$(command -v deja) || { echo "scripts/verify: deja not found" >&2; exit 1; }
+        case "$binary" in
+            */mise/shims/deja) binary=$(mise which deja) ;;
+        esac
+        ;;
+    1) binary=$1 ;;
+    *) usage ;;
+esac
+case "$binary" in
+    /*) [ -f "$binary" ] && [ -x "$binary" ] || usage ;;
+    *) usage ;;
+esac
+for tool in uv python3 sqlite3; do
+    command -v "$tool" >/dev/null || { echo "scripts/verify: $tool not found" >&2; exit 1; }
+done
+
+# Go-installed releases can report "dev" even when the module has a version.
+if command -v go >/dev/null; then
+    GOTOOLCHAIN=local go version -m "$binary" 2>/dev/null |
+        awk '$1 == "mod" && $2 == "github.com/vshulcz/deja-vu" { print "deja", $3 }'
+fi
+export TEST_DEJA="$binary"
+exec uv run --offline --no-project --python "$(command -v python3)" \
+    python -I -B -m unittest discover -s tests -v
